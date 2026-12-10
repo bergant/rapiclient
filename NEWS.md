@@ -1,3 +1,12 @@
+# rapiclient 0.1.9
+
+## User visible changes
+
+* Requests now send a default `User-Agent` in the style of `httr2`, e.g.,
+`rapiclient/0.1.9 httr/1.4.9 r-curl/8.2.0 libcurl/8.18.0`. Set your own with
+`httr::user_agent()` in the `config` argument of `get_api()` or with a
+`User-Agent` entry in `.headers` (@mustberuss, #17, #29)
+
 # rapiclient 0.1.8
 
 ## User visible changes

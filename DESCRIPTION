@@ -20,6 +20,7 @@ Depends:
     R (>= 3.3.0)
 License: MIT + file LICENSE
 Imports:
+  curl,
   jsonlite,
   httr,
   tools,
