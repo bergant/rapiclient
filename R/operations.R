@@ -8,7 +8,7 @@
 fetch_content <- function(url, config = NULL) {
     if (!startsWith(url, "http") && file.exists(url))
         return(readLines(url, encoding = "UTF-8"))
-    response <- httr::GET(url, config = config)
+    response <- httr::GET(url, config = .add_user_agent(config))
     httr::stop_for_status(response, "fetch_content_url")
     httr::content(response, as = "text", encoding = "UTF-8")
 }

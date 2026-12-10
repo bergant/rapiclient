@@ -41,10 +41,42 @@
     )
 }
 
+.rapiclient_env <- new.env(parent = emptyenv())
+
+.default_user_agent <-
+    function()
+{
+    if (is.null(.rapiclient_env[["user_agent"]])) {
+        versions <- c(
+            rapiclient = as.character(utils::packageVersion("rapiclient")),
+            httr = as.character(utils::packageVersion("httr")),
+            `r-curl` = as.character(utils::packageVersion("curl")),
+            libcurl = curl::curl_version()[["version"]]
+        )
+        .rapiclient_env[["user_agent"]] <-
+            paste0(names(versions), "/", versions, collapse = " ")
+    }
+    .rapiclient_env[["user_agent"]]
+}
+
+## Prepend the default user agent so that a 'useragent' set by the user
+## in 'config' (e.g., via httr::user_agent()) takes precedence
+.add_user_agent <-
+    function(config = NULL)
+{
+    ua <- httr::user_agent(.default_user_agent())
+    if (is.null(config))
+        ua
+    else if (inherits(config, "request"))
+        c(ua, config)
+    else
+        config
+}
+
 .get_config <-
     function(api)
 {
-    api$config
+    .add_user_agent(api[["config"]])
 }
 
 .get_content_type <-
