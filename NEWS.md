@@ -5,12 +5,16 @@
 * Requests now send a default `User-Agent` in the style of `httr2`, e.g.,
 `rapiclient/0.1.9 httr/1.4.9 r-curl/8.2.0 libcurl/8.18.0`. Set your own with
 `httr::user_agent()` in the `config` argument of `get_api()` or with a
-`User-Agent` entry in `.headers` (@mustberuss, #17, #29)
+`User-Agent` entry in `.headers` (@mustberuss, #17, #29, #32)
 
 ## Bug fixes and minor improvements
 
 * Numeric path and query parameter values are no longer sent in scientific
-notation, e.g., `10000000` was sent as `1e+07` (@mustberuss, #17)
+notation, e.g., `10000000` was sent as `1e+07` (@mustberuss, #17, #33)
+* Path parameter values are substituted literally, so backslashes in a value
+are kept rather than treated as regular expression references (#33)
+* `get_operation_definitions()` no longer warns once per operation under
+R-devel about the deprecated `.Names` argument to `structure()`
 
 # rapiclient 0.1.8
 
