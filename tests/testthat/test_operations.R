@@ -240,3 +240,32 @@ test_that("get_operation_definitions works", {
 })
 
 
+
+test_that("build_op_url formats numeric parameters without scientific notation", {
+    api <- list(schemes = "https", host = "example.org", basePath = "/v1")
+    op_def <- list(
+        path = "/patent/{patent_number}/",
+        parameters = list(
+            list(name = "patent_number", `in` = "path"),
+            list(name = "size", `in` = "query"),
+            list(name = "ratio", `in` = "query")
+        )
+    )
+    expected <- "https://example.org/v1/patent/10000000/?size=100000&ratio=0.25"
+    for (value in list("10000000", 10000000, 10000000L)) {
+        expect_identical(
+            build_op_url(
+                api, NULL, NULL, NULL, op_def,
+                list(patent_number = value, size = 1e5, ratio = 0.25)
+            ),
+            expected
+        )
+    }
+    ## path values are substituted literally, not as regex replacements
+    expect_identical(
+        build_op_url(
+            api, NULL, NULL, NULL, op_def, list(patent_number = "a\\1b")
+        ),
+        "https://example.org/v1/patent/a\\1b/"
+    )
+})

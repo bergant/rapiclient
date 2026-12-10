@@ -406,6 +406,16 @@ get_message_body <- function(op_def, body, auto_unbox = TRUE) {
 #' @param par_values parameter values in a list
 #' @seealso \code{\link{get_operation_definitions}}
 #' @keywords internal
+## Numbers are formatted without scientific notation, e.g., 10000000
+## becomes "10000000" and not "1e+07", in paths and query strings
+.format_param_value <- function(x) {
+  if (!is.numeric(x))
+    return(x)
+  vapply(
+    x, format, character(1L), scientific = FALSE, digits = 15L, trim = TRUE
+  )
+}
+
 build_op_url <- function(api, scheme, host, base_path, op_def, par_values) {
   path <- op_def$path
   parameters <- op_def$parameters
@@ -425,8 +435,12 @@ build_op_url <- function(api, scheme, host, base_path, op_def, par_values) {
     # For example in /pet/{petId} the petId should be replaced with a value
     #   see specicifation http://swagger.io/specification/#pathTemplating
     for(p in parameters[par_location == "path"]) {
-      if(!is.null(par_values[[p$name]])) {
-        path <- gsub(sprintf("\\{%s\\}", p$name), par_values[[p$name]], path)
+      value <- par_values[[p[["name"]]]]
+      if(!is.null(value)) {
+        path <- gsub(
+          sprintf("{%s}", p[["name"]]), .format_param_value(value), path,
+          fixed = TRUE
+        )
       }
     }
 
@@ -435,6 +449,7 @@ build_op_url <- function(api, scheme, host, base_path, op_def, par_values) {
     if(any(par_location=="query")) {
       query <- par_values[unlist(par_name[par_location == "query"])]
       query <- query[!vapply(query, is.null, logical(1))]
+      query <- lapply(query, .format_param_value)
     }
   }
   # build url

@@ -7,6 +7,11 @@
 `httr::user_agent()` in the `config` argument of `get_api()` or with a
 `User-Agent` entry in `.headers` (@mustberuss, #17, #29)
 
+## Bug fixes and minor improvements
+
+* Numeric path and query parameter values are no longer sent in scientific
+notation, e.g., `10000000` was sent as `1e+07` (@mustberuss, #17)
+
 # rapiclient 0.1.8
 
 ## User visible changes
