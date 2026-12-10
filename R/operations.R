@@ -200,7 +200,7 @@ get_operation_definitions <- function(api, path = NULL) {
           operation$operationId <- gsub("^_", "", operation$operationId)
         }
       }
-      ret <- c(ret, structure(list(operation), .Names = operation$operationId))
+      ret <- c(ret, structure(list(operation), names = operation[["operationId"]]))
     }
   }
   names(ret) <- trimws(names(ret))
@@ -459,7 +459,7 @@ get_parameters <- function(api, api_parameters) {
   if(length(parameters)) {
     parameters <- unlist(parameters)
     parameters <- structure(
-      vector("list", length(parameters)), .Names = parameters
+      vector("list", length(parameters)), names = parameters
     )
   }
   parameters

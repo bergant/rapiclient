@@ -43,7 +43,7 @@ get_allOf <- function(api, obj_allOf) {
 get_schema_function <- function(schema) {
   par_names <- names(schema$properties)
   parameters <- structure(
-    vector("list", length(par_names)), .Names = par_names
+    vector("list", length(par_names)), names = par_names
   )
 
   f1 <- function() {
@@ -68,7 +68,7 @@ get_schema_function <- function(schema) {
 #' @export
 get_schemas <- function(api) {
     function_list <- structure(
-        as.list(names(api$definitions)), .Names = names(api$definitions)
+        as.list(names(api[["definitions"]])), names = names(api[["definitions"]])
     )
   function_list <-
     lapply(function_list, function(schema_name) {
