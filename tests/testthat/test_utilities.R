@@ -48,7 +48,7 @@ test_that(".api_body works with inputs", {
             pairlist(a = 1, .__body__ = list(a = NULL)),
             .__body__= list(a = NULL)
         ),
-        structure(list(), .Names = character(0L))
+        structure(list(), names = character(0L))
     )
 })
 

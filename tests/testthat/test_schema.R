@@ -28,7 +28,7 @@ test_that("schema functions work", {
                 )
             )
         ),
-        structure(list(), .Names = character(0L))
+        structure(list(), names = character(0L))
     )
 
     animal_properties <- list(
