@@ -7,3 +7,4 @@
 ^.*\.Rmd$
 ^.*\.html$
 ^\.github$
+^cran-comments\.md$
