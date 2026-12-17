@@ -15,6 +15,13 @@ notation, e.g., `10000000` was sent as `1e+07` (@mustberuss, #17, #33)
 are kept rather than treated as regular expression references (#33)
 * `get_operation_definitions()` no longer warns once per operation under
 R-devel about the deprecated `.Names` argument to `structure()`
+* Path-level and operation-level parameters are matched by both name and
+location (`in`), so a path-level parameter is no longer dropped when an
+operation has a parameter with the same name elsewhere, e.g., a query
+parameter and a header (#23)
+* `get_operation_definitions()` no longer fails when a path and its
+operations both define parameters and some of them are `$ref` references
+(#23)
 
 # rapiclient 0.1.8
 

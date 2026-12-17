@@ -108,8 +108,27 @@ get_api <- function(url, config = NULL, ext) {
   api
 }
 
-.get_names <- function(list) {
-  vapply(list, `[[`, character(1L), "name")
+## Replace parameters given as `$ref = "#/parameters/..."` with their
+## definitions in `api[["parameters"]]`
+.resolve_param_refs <- function(api, params) {
+  lapply(params, function(p) {
+    ref <- p[["$ref"]]
+    if (!is.null(ref) && grepl("#/parameters", ref)) {
+      api[["parameters"]][[gsub("#/parameters/", "", ref)]]
+    } else {
+      p
+    }
+  })
+}
+
+## A parameter is identified by its name and location (`in`); parameters
+## without a name, e.g., unresolved references, get NA and are always kept
+.param_keys <- function(params) {
+  vapply(params, function(p) {
+    if (is.null(p[["name"]]))
+      return(NA_character_)
+    paste(p[["name"]], p[["in"]], sep = "\r")
+  }, character(1L))
 }
 
 #' Get Operations Definitions
@@ -145,31 +164,14 @@ get_operation_definitions <- function(api, path = NULL) {
       operation$action <- action
 
       # parameters can be defined on path level and overridden on operation
-      # level
-      #
-      # Note that parameters is often a list() rather than NULL, so deal
-      # that situation as well.
-      if(is.null(operation$parameters) || length(operation$parameters)==0) {
-        operation$parameters <- api$paths[[path_name]]$parameters
-      } else {
-        ## check names in operations parameters
-        name_o_params <- .get_names(operation$parameters)
-        name_api_params <- .get_names(api$paths[[path_name]]$parameters)
-        keep_idx <- !duplicated(c(name_o_params, name_api_params))
-        operation$parameters <-
-          c(operation$parameters, api$paths[[path_name]]$parameters)[keep_idx]
-      }
-
-      # get referenced parameters (when parameter has $ref = #/parameters/...)
-      operation$parameters <-
-        lapply(operation$parameters, function(p) {
-          ref <- p[["$ref"]]
-          if(!is.null(ref) && grepl("#/parameters", ref)) {
-            api$parameters[[gsub("#/parameters/", "", ref)]]
-          } else {
-            p
-          }
-        })
+      # level by a parameter with the same name and location. References
+      # are resolved first so that they can be compared by name.
+      params <- c(
+        .resolve_param_refs(api, operation[["parameters"]]),
+        .resolve_param_refs(api, api[["paths"]][[path_name]][["parameters"]])
+      )
+      operation[["parameters"]] <-
+        params[!duplicated(.param_keys(params), incomparables = NA)]
 
       # combine parameters defined in schema
       is_def_by_schema <-

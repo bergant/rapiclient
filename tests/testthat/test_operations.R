@@ -269,3 +269,52 @@ test_that("build_op_url formats numeric parameters without scientific notation",
         "https://example.org/v1/patent/a\\1b/"
     )
 })
+
+test_that("get_operation_definitions merges path and operation parameters", {
+    id_param <- list(name = "id", `in` = "path", required = TRUE)
+    make_api <- function(path_params, op_params) {
+        list(
+            parameters = list(
+                limit = list(name = "limit", `in` = "query", type = "integer")
+            ),
+            paths = list(`/items/{id}` = list(
+                parameters = path_params,
+                get = list(operationId = "getItem", parameters = op_params)
+            ))
+        )
+    }
+    param_ids <- function(api) {
+        params <- get_operation_definitions(api)[["getItem"]][["parameters"]]
+        vapply(params, function(p) paste(p[["name"]], p[["in"]]), "")
+    }
+
+    ## operation parameter overrides path parameter of same name and location
+    api <- make_api(
+        list(id_param, list(name = "q", `in` = "query", description = "path")),
+        list(list(name = "q", `in` = "query", description = "operation"))
+    )
+    params <- get_operation_definitions(api)[["getItem"]][["parameters"]]
+    expect_identical(param_ids(api), c("q query", "id path"))
+    expect_identical(params[[1L]][["description"]], "operation")
+
+    ## same name in a different location is a different parameter
+    api <- make_api(
+        list(id_param, list(name = "token", `in` = "header")),
+        list(list(name = "token", `in` = "query"))
+    )
+    expect_identical(param_ids(api), c("token query", "id path", "token header"))
+
+    ## references are resolved at either level before merging
+    api <- make_api(
+        list(id_param, list(`$ref` = "#/parameters/limit")),
+        list(list(name = "x", `in` = "query"))
+    )
+    expect_identical(param_ids(api), c("x query", "id path", "limit query"))
+    api <- make_api(
+        list(id_param, list(name = "limit", `in` = "query", type = "string")),
+        list(list(`$ref` = "#/parameters/limit"))
+    )
+    params <- get_operation_definitions(api)[["getItem"]][["parameters"]]
+    expect_identical(param_ids(api), c("limit query", "id path"))
+    expect_identical(params[[1L]][["type"]], "integer")
+})
