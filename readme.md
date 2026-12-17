@@ -1,7 +1,7 @@
 
 # __rapiclient__
 
-[![R-CMD-check](https://github.com/bergant/rapiclient/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/bergant/rapiclient/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/LiNk-NY/rapiclient/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/LiNk-NY/rapiclient/actions/workflows/R-CMD-check.yaml)
 [![CRAN_Status_Badge](http://www.r-pkg.org/badges/version/rapiclient)](http://cran.r-project.org/package=rapiclient)
 
 
