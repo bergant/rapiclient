@@ -6,4 +6,4 @@
 ^img\.*
 ^.*\.Rmd$
 ^.*\.html$
-^.travis\.yml$
+^\.github$

@@ -6,7 +6,7 @@ output:
 
 # __rapiclient__
 
-[![Build Status](https://travis-ci.org/bergant/rapiclient.svg?branch=master)](https://travis-ci.org/bergant/rapiclient)
+[![R-CMD-check](https://github.com/bergant/rapiclient/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/bergant/rapiclient/actions/workflows/R-CMD-check.yaml)
 [![CRAN_Status_Badge](http://www.r-pkg.org/badges/version/rapiclient)](http://cran.r-project.org/package=rapiclient)
 
 
